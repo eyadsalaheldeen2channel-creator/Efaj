@@ -4,12 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Efaj Café</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* Layout concept: a warm, café-counter ordering site. Five pages behind a sticky header, circular product discs, dark brown bands, one gold accent. */
 :root{
   --bg:#FBF6EE; --surface:#FFFFFF; --soft:#F1E6D6; --ink:#38251C; --muted:#7A685A; --line:#E6D8C5;
   --accent:#B8895B; --accent-ink:#8A5F37; --btn:#8A5F37; --btn-ink:#FFFFFF;
@@ -43,6 +41,8 @@ a{color:inherit;text-decoration:none}
 
 /* top strip + header */
 .strip{background:var(--band);color:var(--on-band-muted);font-size:13px;font-weight:600;padding-block:8px;text-align:center}
+body.closed .strip{background:var(--danger);color:#fff}
+body.closed .add,body.closed .box .btn{opacity:.55}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:26px;letter-spacing:2px;cursor:pointer}
@@ -120,7 +120,8 @@ main{flex:1}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s;min-width:0}
 .card:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
-.disc{width:130px;height:130px;margin:0 auto 12px;border-radius:50%;background:var(--soft);border:3px solid var(--line);display:grid;place-items:center;font-size:56px;transition:transform .3s,border-color .3s}
+.disc{position:relative;overflow:hidden;width:130px;height:130px;margin:0 auto 12px;border-radius:50%;background:var(--soft);border:3px solid var(--line);display:grid;place-items:center;font-size:56px;transition:transform .3s,border-color .3s}
+.disc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .card:hover .disc{transform:scale(1.06);border-color:var(--accent)}
 .card h4{font-size:18px;font-weight:800;text-wrap:balance}
 .price{color:var(--accent-ink);font-weight:900;font-size:20px;margin:6px 0 14px}
@@ -188,6 +189,12 @@ footer .copy{border-top:1px solid rgba(255,255,255,.12);margin-top:18px;padding-
 .field>label{display:block;font-weight:700;margin-bottom:6px;font-size:14px}
 .field input:not([type=radio]),.field select,.field textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
+.field .code{display:flex;gap:8px}
+.field .code input{width:auto;flex:1;min-width:0;text-transform:uppercase;letter-spacing:1px}
+.field .code button{padding:0 18px;border-radius:12px;background:var(--solid);color:var(--solid-ink);font-weight:800}
+.cmsg{font-size:13px;margin-top:6px;font-weight:700}
+.cmsg.ok{color:var(--wa)}
+.cmsg.bad{color:var(--danger)}
 .opts{display:flex;gap:8px;flex-wrap:wrap}
 .opts input{position:absolute;opacity:0;pointer-events:none}
 .opts label{padding:9px 16px;border:1.5px solid var(--line);border-radius:30px;font-weight:700;font-size:13.5px;cursor:pointer;background:var(--surface);transition:all .2s}
@@ -204,12 +211,12 @@ footer .copy{border-top:1px solid rgba(255,255,255,.12);margin-top:18px;padding-
 .sum{background:var(--soft);border-radius:12px;padding:12px 14px;margin:6px 0 12px;font-weight:800}
 .sum .r{display:flex;justify-content:space-between;padding:2px 0}
 .sum .r.m{font-weight:600;color:var(--muted);font-size:14px}
+.sum .r.g{font-weight:700;color:var(--wa);font-size:14px}
 .sum .r.f{border-top:1.5px dashed var(--line);margin-top:6px;padding-top:8px;font-size:19px}
 .done{text-align:center}
 .done .big{font-size:60px}
 .done .num{display:inline-block;background:var(--solid);color:var(--solid-ink);padding:8px 26px;border-radius:40px;font-weight:900;font-size:28px;margin:8px 0}
 .warn{background:var(--soft);border:1.5px dashed var(--accent);border-radius:12px;padding:12px;font-weight:700;font-size:14px;margin:12px 0}
-.done .modal-h{padding:0}
 .copybox{width:100%;margin-top:8px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);min-height:120px;font-size:13px}
 .toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translate(-50%,140px);background:var(--solid);color:var(--solid-ink);padding:12px 24px;border-radius:40px;font-weight:700;z-index:200;transition:transform .35s;box-shadow:var(--shadow)}
 .toast.on{transform:translate(-50%,0)}
@@ -236,7 +243,7 @@ footer .copy{border-top:1px solid rgba(255,255,255,.12);margin-top:18px;padding-
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 
-<div class="strip"><div class="in">طعم حلو ولحظات أحلى. اطلب دلوقتي: استلام أو دليفري</div></div>
+<div class="strip"><div class="in" id="stripTxt">طعم حلو ولحظات أحلى. اطلب دلوقتي: استلام أو دليفري</div></div>
 
 <header>
   <div class="in nav">
@@ -373,25 +380,55 @@ footer .copy{border-top:1px solid rgba(255,255,255,.12);margin-top:18px;padding-
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-/* ============ إعدادات إفاج ============ */
-const DELIVERY_FEE=5;
-/* رقم واتساب الكافيه بالصيغة الدولية بدون + وبدون صفر. مثال: 01012345678 يبقى "201012345678" */
-const WHATSAPP_NUMBER="";
-const LOCATIONS=["الصالة","أوضة التكييف","الأوضة الصغيرة","الأوضة الكبيرة","المطبخ"];
+/* ==========================================================
+   إعدادات إفاج (غيّر من هنا بس)
+   ========================================================== */
 
-/* ============ المنيو ============ */
+/* فتح وقفل الكافيه: true = مفتوح، false = مقفول.
+   غيّر الكلمة واحفظ، والموقع كله بيتقفل للزباين. */
+const STORE_OPEN=true;
+const CLOSED_MSG="الكافيه مقفول دلوقتي. نستقبل طلباتك بعد الفتح";
+
+/* سعر التوصيل الافتراضي */
+const DELIVERY_FEE=5;
+
+/* رقم واتساب الكافيه بالصيغة الدولية بدون + وبدون صفر.
+   مثال: 01012345678 يبقى "201012345678" */
+const WHATSAPP_NUMBER="";
+
+/* أماكن التوصيل وسعر التوصيل لكل مكان (n = الاسم، fee = السعر بالجنيه) */
+const LOCATIONS=[{n:"الصالة",fee:5},{n:"أوضة التكييف",fee:10},{n:"الأوضة الصغيرة",fee:5},{n:"الأوضة الكبيرة",fee:5},{n:"البلكونة",fee:5}];
+
+/* أكواد الخصم: مخزنة مشفرة (SHA-256) فمحدش يقدر يقراها من كود الصفحة.
+   pct = نسبة الخصم من سعر المنتجات (مش التوصيل). الأكواد الأصلية معاك انت بس. */
+const DISCOUNTS=[
+ {pct:10,h:"94593bce699daa6ccba29a4fe1350c289b6dbbeb01a54d517802aa8444608ca6"},
+ {pct:20,h:"d65ac666272da6376743d93f646d98dee1408e62ce1c3154b240db33063381d8"},
+ {pct:30,h:"a4a0c67edd0d8be556caedbff72a3c5f144f7761b10561a1a7c6602939c8d03c"},
+ {pct:40,h:"543fb814ad8c8e1bc1234dd985b941bee0194da96be907e11b66c34d59a6fe31"},
+ {pct:50,h:"0fe061f9ce2e4621386d782c16dfd9a832c6d79b4768f8fb121a5e22f40ab508"},
+ {pct:60,h:"8a86872564a04750b4e4fb02597c11061340c13b94c699da54c231b0b6e19f73"},
+ {pct:70,h:"eda0a3c50376a6867b74287818a46bafc4cea1b8bb1ea3968d18077d451e9ddb"},
+ {pct:80,h:"a1c5d36fa3484e7cad58a58049c3f809eb608c9d10989879242629a9bdd3c551"},
+ {pct:90,h:"89a3b3f1980c182a01ef336aacc36ca791ca2234eb5958516650c4b0c53a4127"},
+ {pct:100,h:"17e7bfb3fd0312722ea53a3d20d0667577e7e9341107f58375eccf42e1f5ea61"}
+];
+
+/* ============ المنيو ============
+   img: كود صورة من Unsplash (يبدأ بـ photo-) أو اسم صورتك انت لو رفعتها جنب الملف، مثلاً "tea.jpg".
+   لو الصورة ماتحملتش بيظهر الإيموجي مكانها. */
 const drinks=[
- {id:"tea",name:"شاي",price:10,e:"🍵"},
- {id:"milktea",name:"شاي بلبن",price:15,e:"🥛"},
- {id:"minttea",name:"شاي بالنعناع",price:10,e:"🌿"},
- {id:"coffee",name:"قهوة",price:15,e:"☕"},
- {id:"nescafe",name:"نسكافيه",price:15,e:"🫖"}
+ {id:"tea",name:"شاي",price:10,e:"🍵",img:"photo-1544787219-7f47ccb76574"},
+ {id:"milktea",name:"شاي بلبن",price:15,e:"🥛",img:"photo-1571934811356-5cc061b6821f"},
+ {id:"minttea",name:"شاي بالنعناع",price:10,e:"🌿",img:"photo-1597318181409-cf64d0b5d8a2"},
+ {id:"coffee",name:"قهوة",price:15,e:"☕",img:"photo-1495474472287-4d71bcdd2085"},
+ {id:"nescafe",name:"نسكافيه",price:15,e:"🫖",img:"photo-1517701550927-30cf4ba1dba5"}
 ];
 const food=[
- {id:"mugcake",name:"كيكة المج",price:15,e:"🍰"},
- {id:"mugcookie",name:"كوكيز مج",price:15,e:"🍪"},
- {id:"pizza1",name:"بيتزا ميكروويف (توست واحد)",price:10,e:"🍕"},
- {id:"pizza2",name:"بيتزا ميكروويف (توستين)",price:15,e:"🍕"}
+ {id:"mugcake",name:"كيكة المج",price:15,e:"🍰",img:"photo-1578985545062-69928b1d9587"},
+ {id:"mugcookie",name:"كوكيز مج",price:15,e:"🍪",img:"photo-1499636136210-6f4ee915583e"},
+ {id:"pizza1",name:"بيتزا ميكروويف (توست واحد)",price:10,e:"🍕",img:"photo-1571407970349-bc81e7e96d47"},
+ {id:"pizza2",name:"بيتزا ميكروويف (توستين)",price:15,e:"🍕",img:"photo-1571407970349-bc81e7e96d47"}
 ];
 const TEAS=["شاي عادي","شاي بلبن","شاي بنعناع"];
 const boxes=[
@@ -406,6 +443,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),1800)}
 function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function isOpen(){if(!STORE_OPEN){toast("الكافيه مقفول دلوقتي");return false}return true}
+function applyStatus(){
+  document.body.classList.toggle("closed",!STORE_OPEN);
+  if(!STORE_OPEN)$("stripTxt").textContent=CLOSED_MSG;
+}
 
 /* ============ الصفحات ============ */
 const PAGES=["home","drinks","food","boxes","about"];
@@ -441,8 +483,9 @@ sl.addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-tx;if(Mat
 startSlider();
 
 /* ============ عرض المنيو ============ */
+function photoUrl(v){return v.indexOf("photo-")===0?"https://images.unsplash.com/"+v+"?w=400&h=400&fit=crop":v}
 function grid(list,el){
-  $(el).innerHTML=list.map(i=>`<div class="card"><div class="disc" aria-hidden="true">${i.e}</div><h4>${i.name}</h4><div class="price">${i.price} <small>جنيه</small></div><button class="add" onclick="addItem('${i.id}')">+ أضف للسلة</button></div>`).join("");
+  $(el).innerHTML=list.map(i=>`<div class="card"><div class="disc"><span aria-hidden="true">${i.e}</span>${i.img?`<img src="${photoUrl(i.img)}" alt="${esc(i.name)}" loading="lazy" onerror="this.remove()">`:""}</div><h4>${i.name}</h4><div class="price">${i.price} <small>جنيه</small></div><button class="add" onclick="addItem('${i.id}')">+ أضف للسلة</button></div>`).join("");
 }
 grid(drinks,"g-drinks");grid(food,"g-food");
 $("g-boxes").innerHTML=boxes.map(b=>`<div class="box"><span class="save">وفّر ${b.old-b.price} ج</span><h4>${b.name}</h4><p>${b.desc}</p><div class="bp">${b.price} جنيه <s>${b.old} جنيه</s></div><button class="btn" onclick="openBox('${b.id}')">اختار وأضف للسلة</button></div>`).join("");
@@ -453,6 +496,7 @@ if(!Array.isArray(cart))cart=[];
 const total=()=>cart.reduce((s,i)=>s+i.price*i.qty,0);
 const count=()=>cart.reduce((s,i)=>s+i.qty,0);
 function addItem(id){
+  if(!isOpen())return;
   const p=[...drinks,...food].find(x=>x.id===id);
   const ex=cart.find(c=>c.key===id);
   if(ex)ex.qty++;else cart.push({key:id,name:p.name,price:p.price,qty:1,details:""});
@@ -471,6 +515,7 @@ function clearCart(){cart=[];updateCart()}
 
 /* ============ البوكسات: اختيار نوع الشاي لكل كوباية ============ */
 function openBox(id){
+  if(!isOpen())return;
   const b=boxes.find(x=>x.id===id);let cups="";
   for(let n=1;n<=b.cups;n++){
     cups+=`<div class="cup"><b>${b.cups>1?"كوباية الشاي رقم "+n:"اختار نوع الشاي"}</b><div class="opts">${TEAS.map((t,k)=>`<input type="radio" name="cup${n}" id="c${n}_${k}" value="${t}" ${k===0?"checked":""}><label for="c${n}_${k}">${t}</label>`).join("")}</div></div>`;
@@ -490,30 +535,68 @@ function addBox(id){
   updateCart();closeAll();toast("تمت إضافة "+b.name);setTimeout(openCart,250);
 }
 
+/* ============ كود الخصم ============ */
+let disc=null,fails=0,lockUntil=0;
+async function sha256(s){
+  const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+function codeMsg(t,ok){const m=$("cmsg");if(m){m.textContent=t;m.className="cmsg "+(ok?"ok":"bad")}}
+async function applyCode(){
+  const raw=$("cCode").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!raw){codeMsg("اكتب الكود الأول",false);return}
+  if(Date.now()<lockUntil){codeMsg("محاولات كتير غلط. جرب بعد دقيقة",false);return}
+  try{
+    const h=await sha256("efaj:"+raw);
+    const m=DISCOUNTS.find(d=>d.h===h);
+    if(m){disc={pct:m.pct};fails=0;codeMsg("تم تفعيل خصم "+m.pct+"% على المنتجات",true)}
+    else{
+      disc=null;fails++;
+      if(fails>=5){lockUntil=Date.now()+60000;fails=0;codeMsg("محاولات كتير غلط. جرب بعد دقيقة",false)}
+      else codeMsg("الكود غلط أو مش شغال",false);
+    }
+  }catch(e){disc=null;codeMsg("الكود مش شغال على الصفحة دي",false)}
+  refresh();
+}
+
 /* ============ إتمام الطلب ============ */
 function openCheckout(){
+  if(!isOpen())return;
   if(!cart.length){toast("السلة فاضية");return}
+  disc=null;
   $("drawer").classList.remove("on");
   $("modal").innerHTML=`<button class="x" onclick="closeAll()" aria-label="إغلاق">✕</button><h3>بيانات الطلب</h3><p class="sub">كمّل بياناتك وهنجهزلك الطلب</p>
   <form onsubmit="submitOrder(event)">
    <div class="field"><label>طريقة الاستلام</label><div class="types">
      <input type="radio" name="otype" id="t_pick" value="pickup" checked onchange="refresh()"><label for="t_pick">استلام<small>من الكافيه، مجاني</small></label>
-     <input type="radio" name="otype" id="t_del" value="delivery" onchange="refresh()"><label for="t_del">دليفري<small>+${DELIVERY_FEE} جنيه</small></label>
+     <input type="radio" name="otype" id="t_del" value="delivery" onchange="refresh()"><label for="t_del">دليفري<small>من ${DELIVERY_FEE} جنيه</small></label>
    </div></div>
    <div class="field"><label for="cName">اسم الزبون</label><input id="cName" required placeholder="اكتب اسمك"></div>
-   <div class="field"><label for="cPhone">رقم التليفون</label><input id="cPhone" type="tel" inputmode="tel" required pattern="[0-9]{11,11}" placeholder="رقم الموبايل"></div>
-   <div class="field" id="locField" hidden><label for="cLoc">مكان التوصيل</label><select id="cLoc"><option value="">اختار المكان</option>${LOCATIONS.map(l=>`<option>${l}</option>`).join("")}</select></div>
+   <div class="field"><label for="cPhone">رقم التليفون</label><input id="cPhone" type="tel" inputmode="tel" required pattern="[0-9+ ]{10,15}" placeholder="رقم الموبايل"></div>
+   <div class="field" id="locField" hidden><label for="cLoc">مكان التوصيل</label><select id="cLoc" onchange="refresh()"><option value="">اختار المكان</option>${LOCATIONS.map(l=>`<option value="${l.n}">${l.n} (+${l.fee} ج)</option>`).join("")}</select></div>
    <div class="field"><label for="cNotes">ملاحظات إضافية</label><textarea id="cNotes" rows="2" placeholder="أي طلبات خاصة؟ (سكر زيادة، من غير سكر...)"></textarea></div>
+   <div class="field"><label for="cCode">كود الخصم (لو معاك)</label>
+     <div class="code"><input id="cCode" autocomplete="off" autocapitalize="characters" placeholder="XXXXX-XXXXX" onkeydown="if(event.key==='Enter'){event.preventDefault();applyCode()}"><button type="button" onclick="applyCode()">تطبيق</button></div>
+     <div class="cmsg" id="cmsg" role="status"></div></div>
    <div class="sum" id="sumBox"></div>
    <button class="btn" type="submit">تأكيد الطلب</button>
   </form>`;
   refresh();showModal();
 }
 const isDel=()=>{const r=document.querySelector('input[name="otype"]:checked');return r&&r.value==="delivery"};
+const feeNow=()=>{const l=LOCATIONS.find(x=>x.n===$("cLoc").value);return l?l.fee:DELIVERY_FEE};
+function calc(){
+  const d=isDel(),sub=total();
+  const off=disc?Math.round(sub*disc.pct/100):0;
+  const fee=d?feeNow():0;
+  return {d,sub,off,fee,sum:sub-off+fee};
+}
 function refresh(){
-  const d=isDel(),sub=total(),fee=d?DELIVERY_FEE:0;
-  $("locField").hidden=!d;$("cLoc").required=d;
-  $("sumBox").innerHTML=`<div class="r m"><span>المنتجات</span><span>${sub} جنيه</span></div><div class="r m"><span>التوصيل</span><span>${d?fee+" جنيه":"مجاني"}</span></div><div class="r f"><span>الإجمالي</span><span>${sub+fee} جنيه</span></div>`;
+  const c=calc();
+  $("locField").hidden=!c.d;$("cLoc").required=c.d;
+  $("sumBox").innerHTML=`<div class="r m"><span>المنتجات</span><span>${c.sub} جنيه</span></div>`
+   +(c.off?`<div class="r g"><span>خصم ${disc.pct}%</span><span>-${c.off} جنيه</span></div>`:"")
+   +`<div class="r m"><span>التوصيل</span><span>${c.d?c.fee+" جنيه":"مجاني"}</span></div><div class="r f"><span>الإجمالي</span><span>${c.sum} جنيه</span></div>`;
 }
 /* رقم الطلب: 3 أرقام عشوائية ومش بيتكرر في نفس اليوم على نفس الجهاز */
 function orderNumber(){
@@ -528,6 +611,7 @@ function message(o){
   L.push("──────────","*الطلبات:*");
   o.items.forEach(i=>{L.push(`• ${i.qty} × ${i.name}`);if(i.details)L.push(`   (${i.details})`)});
   L.push("──────────",`المنتجات: ${o.subtotal} ج`);
+  if(o.discount)L.push(`خصم ${o.pct}%: -${o.discount} ج`);
   if(o.fee)L.push(`التوصيل: ${o.fee} ج`);
   L.push(`*الإجمالي: ${o.total} ج*`);
   if(o.notes)L.push("──────────",`ملاحظات: ${o.notes}`);
@@ -538,14 +622,15 @@ function waLink(t){return (WHATSAPP_NUMBER?"https://wa.me/"+WHATSAPP_NUMBER:"htt
 let last=null;
 function submitOrder(e){
   e.preventDefault();
-  const d=isDel(),sub=total(),fee=d?DELIVERY_FEE:0;
-  const o={number:orderNumber(),type:d?"دليفري":"استلام",name:$("cName").value.trim(),phone:$("cPhone").value.trim(),location:d?$("cLoc").value:"",notes:$("cNotes").value.trim(),items:cart.map(i=>({name:i.name,details:i.details,qty:i.qty})),subtotal:sub,fee:fee,total:sub+fee,time:new Date().toISOString()};
-  last=o;
+  if(!isOpen())return;
+  const c=calc();
+  const o={number:orderNumber(),type:c.d?"دليفري":"استلام",name:$("cName").value.trim(),phone:$("cPhone").value.trim(),location:c.d?$("cLoc").value:"",notes:$("cNotes").value.trim(),items:cart.map(i=>({name:i.name,details:i.details,qty:i.qty})),subtotal:c.sub,pct:disc?disc.pct:0,discount:c.off,fee:c.fee,total:c.sum,time:new Date().toISOString()};
+  last=o;disc=null;
   const all=lsGet("efaj_orders",[]);all.push(o);lsSet("efaj_orders",all);
   clearCart();
   $("modal").innerHTML=`<div class="done"><div class="big">🎉</div><h3 style="padding:0">طلبك جاهز يا ${esc(o.name)}</h3><div class="num">#${o.number}</div>
    <div class="warn">الطلب لسه ما وصلش لينا. دوس الزرار الأخضر وابعت الرسالة على واتساب علشان نبدأ نجهزه.</div>
-   <p class="sub">${d?"دليفري إلى: <b>"+esc(o.location)+"</b>":"استلام من الكافيه"} • الإجمالي: <b>${o.total} جنيه</b></p>
+   <p class="sub">${o.type==="دليفري"?"دليفري إلى: <b>"+esc(o.location)+"</b>":"استلام من الكافيه"} • الإجمالي: <b>${o.total} جنيه</b></p>
    <a class="btn wa" href="${waLink(message(o))}" target="_blank" rel="noopener" style="width:100%">ابعت الطلب على واتساب</a>
    <button class="btn light" onclick="copyOrder()">انسخ الطلب</button>
    <button class="btn light" onclick="go('home')">رجوع للرئيسية</button><div id="cp"></div></div>`;
@@ -563,8 +648,8 @@ function openCart(){$("ov").classList.add("on");$("drawer").classList.add("on");
 function closeAll(){["ov","drawer","modal"].forEach(i=>$(i).classList.remove("on"))}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
 
+applyStatus();
 updateCart();
 render(location.hash.slice(1)||"home");
 </script>
-
 </html>
