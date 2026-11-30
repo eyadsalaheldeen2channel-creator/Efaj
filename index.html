@@ -572,7 +572,7 @@ function openCheckout(){
      <input type="radio" name="otype" id="t_del" value="delivery" onchange="refresh()"><label for="t_del">دليفري<small>من ${DELIVERY_FEE} جنيه</small></label>
    </div></div>
    <div class="field"><label for="cName">اسم الزبون</label><input id="cName" required placeholder="اكتب اسمك"></div>
-   <div class="field"><label for="cPhone">رقم التليفون</label><input id="cPhone" type="tel" inputmode="tel" required pattern="[0-9+ ]{10,15}" placeholder="رقم الموبايل"></div>
+   <div class="field"><label for="cPhone">رقم التليفون</label><input id="cPhone" type="tel" inputmode="tel" required pattern="[0-9]{11,11}" placeholder="رقم الموبايل"></div>
    <div class="field" id="locField" hidden><label for="cLoc">مكان التوصيل</label><select id="cLoc" onchange="refresh()"><option value="">اختار المكان</option>${LOCATIONS.map(l=>`<option value="${l.n}">${l.n} (+${l.fee} ج)</option>`).join("")}</select></div>
    <div class="field"><label for="cNotes">ملاحظات إضافية</label><textarea id="cNotes" rows="2" placeholder="أي طلبات خاصة؟ (سكر زيادة، من غير سكر...)"></textarea></div>
    <div class="field"><label for="cCode">كود الخصم (لو معاك)</label>
