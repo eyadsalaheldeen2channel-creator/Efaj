@@ -543,11 +543,11 @@ async function sha256(s){
 }
 function codeMsg(t,ok){const m=$("cmsg");if(m){m.textContent=t;m.className="cmsg "+(ok?"ok":"bad")}}
 async function applyCode(){
-  const raw=$("cCode").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const raw=$("cCode").value.trim().toUpperCase();
   if(!raw){codeMsg("اكتب الكود الأول",false);return}
   if(Date.now()<lockUntil){codeMsg("محاولات كتير غلط. جرب بعد دقيقة",false);return}
   try{
-    const h=await sha256("efaj:"+raw);
+     const h = (await sha256(raw)).toUpperCase();
     const m=DISCOUNTS.find(d=>d.h===h);
     if(m){disc={pct:m.pct};fails=0;codeMsg("تم تفعيل خصم "+m.pct+"% على المنتجات",true)}
     else{
