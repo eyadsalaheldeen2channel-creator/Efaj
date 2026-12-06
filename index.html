@@ -241,6 +241,36 @@ footer .copy{border-top:1px solid rgba(255,255,255,.12);margin-top:18px;padding-
 }
 @media (max-width:480px){.boxes{grid-template-columns:1fr}.cats{gap:16px}.cat{width:96px}.cat div{width:88px;height:88px;font-size:38px}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ===== صفحة الدفتر (مقفولة بكلمة سر) ===== */
+.mg-link{color:inherit;opacity:.65;font-size:12px;text-decoration:underline;font-weight:600}
+.mg{max-width:900px;margin-inline:auto}
+.mg-gate{max-width:380px;margin:40px auto;text-align:center}
+.mg-gate .field{text-align:start}
+.mg h2{font-size:24px;font-weight:900;margin-bottom:14px}
+.mg-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.mg-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.mg-kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.mg-kpi span{display:block;color:var(--muted);font-size:13px;font-weight:700}
+.mg-kpi b{display:block;font-size:24px;font-weight:900;overflow-wrap:anywhere}
+.mg-kpi.pos b{color:var(--wa)}.mg-kpi.neg b{color:var(--danger)}
+.mg-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.mg-form label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.mg-form input,.mg-form select,.mg-bar select,.mg-bar input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+.mg-form .wide{grid-column:1/-1}
+.mg-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.mg-bar button,.mg-b{padding:9px 16px;border-radius:30px;font-weight:800;font-size:13.5px;background:var(--soft);color:var(--ink)}
+.mg-bar button.on,.mg-b.dark{background:var(--solid);color:var(--solid-ink)}
+.mg-b.ok{background:var(--wa);color:#fff}
+.mg-b.no{background:transparent;color:var(--danger);border:1.5px solid var(--danger)}
+.mg-tw{overflow-x:auto}
+.mg table{width:100%;border-collapse:collapse;font-size:14px}
+.mg th{text-align:start;color:var(--muted);font-size:12.5px;padding:8px 10px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+.mg td{padding:9px 10px;border-bottom:1px solid var(--line)}
+.mg td.n,.mg th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mg .s{color:var(--wa);font-weight:800}.mg .e{color:var(--danger);font-weight:800}
+.mg .mut{color:var(--muted);font-size:13px}
+.mg-empty{text-align:center;color:var(--muted);padding:30px 10px;font-weight:700}
 </style>
 </head>
 <body>
@@ -332,6 +362,9 @@ footer .copy{border-top:1px solid rgba(255,255,255,.12);margin-top:18px;padding-
     <section class="sec"><div class="in"><div class="boxes" id="g-boxes"></div></div></section>
   </div>
 
+  <!-- الدفتر: صفحة مقفولة بكلمة سر (مبيعات ومصروفات) -->
+  <div class="page" id="p-manager"><section class="sec"><div class="in"><div class="mg" id="mg"></div></div></section></div>
+
   <!-- ABOUT -->
   <div class="page" id="p-about">
     <div class="band"><div class="in">
@@ -361,7 +394,7 @@ footer .copy{border-top:1px solid rgba(255,255,255,.12);margin-top:18px;padding-
     <button onclick="go('food')">الحلويات والبيتزا</button><button onclick="go('boxes')">البوكسات</button>
     <button onclick="go('about')">عن إفاج</button>
   </div>
-  <p class="copy">© 2026 Efaj Café. كل الحقوق محفوظة</p>
+  <p class="copy">© 2026 Efaj Café. كل الحقوق محفوظة · <button class="mg-link" onclick="go('manager')">الدفتر</button></p>
 </div></footer>
 
 <button class="bar" id="bar" onclick="openCart()">
@@ -452,9 +485,10 @@ function applyStatus(){
 }
 
 /* ============ الصفحات ============ */
-const PAGES=["home","drinks","food","boxes","about"];
+const PAGES=["home","drinks","food","boxes","about","manager"];
 function render(p){
   if(!PAGES.includes(p))p="home";
+  if(window.mgrOnPage)mgrOnPage(p);
   PAGES.forEach(n=>$("p-"+n).classList.toggle("on",n===p));
   document.querySelectorAll(".links button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
   window.scrollTo(0,0);
@@ -653,6 +687,103 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
 applyStatus();
 updateCart();
 render(location.hash.slice(1)||"home");
+</script>
+
+<script>
+/* ==========================================================
+   الدفتر: مبيعات ومصروفات وصافي الربح
+   - مقفول بكلمة سر. الكلمة مش مكتوبة هنا، المكتوب بصمتها (SHA-256).
+   - تنبيه: ده قفل شكلي بيمنع الزبون العادي بس، مش حماية قوية، لأن الموقع من غير سيرفر.
+     ماتحطش هنا حاجة سرية جدًا.
+   - البيانات بتتخزن على الجهاز والمتصفح اللي بتفتح منه بس. خد نسخة احتياطية (زرار CSV) من وقت للتاني.
+   لتغيير كلمة السر: افتح الدفتر، اكتب الكلمة الجديدة في خانة "كلمة سر جديدة"، وانسخ البصمة والصقها مكان MGR_HASH تحت.
+   ========================================================== */
+const MGR_HASH="BA2C6189609FABCD9C4C9D435CFA8CD6D67BAF0D3A6513AA6D921B5860A1EBA9";
+(function(){
+  const KEY="efaj_ledger";
+  let fails=0,lockUntil=0,range="month";
+  const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo"}).format(new Date());
+  const addDays=(d,n)=>{const x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+  const money=n=>(Math.round((Number(n)||0)*100)/100).toLocaleString("en-US")+" ج";
+  const load=()=>{const v=lsGet(KEY,[]);return Array.isArray(v)?v:[]};
+  const save=v=>lsSet(KEY,v);
+  const isUnlocked=()=>{try{return sessionStorage.getItem("efaj_mg")==="1"}catch(e){return false}};
+  const setUnlocked=v=>{try{v?sessionStorage.setItem("efaj_mg","1"):sessionStorage.removeItem("efaj_mg")}catch(e){}};
+  const box=()=>document.getElementById("mg");
+
+  window.mgrOnPage=function(p){ if(p==="manager")draw() };
+
+  function draw(){ box().innerHTML=isUnlocked()?ledger():gate(); bind(); }
+
+  function gate(){
+    return `<div class="mg-gate"><div style="font-size:54px">🔒</div><h2>الدفتر</h2><p class="mut" style="margin-bottom:14px">اكتب كلمة السر للدخول</p>
+      <form id="mgGate"><div class="field"><label for="mgPw">كلمة السر</label><input id="mgPw" type="password" autocomplete="off" dir="ltr" required></div>
+      <div class="cmsg bad" id="mgMsg" role="alert"></div><button class="btn" type="submit">دخول</button></form></div>`;
+  }
+
+  function inRange(e){
+    const t=today();
+    if(range==="today")return e.date===t;
+    if(range==="7")return e.date>=addDays(t,-6)&&e.date<=t;
+    if(range==="month")return e.date.slice(0,7)===t.slice(0,7);
+    return true;
+  }
+  function ledger(){
+    const all=load().sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id), list=all.filter(inRange);
+    const sales=list.filter(e=>e.kind==="sale").reduce((s,e)=>s+e.amount,0);
+    const exp=list.filter(e=>e.kind==="expense").reduce((s,e)=>s+e.amount,0), net=sales-exp;
+    const R=[["today","اليوم"],["7","آخر 7 أيام"],["month","الشهر ده"],["all","الكل"]];
+    return `<div class="mg-bar" style="justify-content:space-between"><h2 style="margin:0">الدفتر</h2><button class="mg-b no" id="mgLock">قفل</button></div>
+    <div class="mg-bar">${R.map(r=>`<button data-r="${r[0]}" class="${range===r[0]?"on":""}">${r[1]}</button>`).join("")}</div>
+    <div class="mg-kpis"><div class="mg-kpi"><span>المبيعات</span><b>${money(sales)}</b></div><div class="mg-kpi"><span>المصروفات</span><b>${money(exp)}</b></div>
+    <div class="mg-kpi ${net>=0?"pos":"neg"}"><span>صافي الربح</span><b>${money(net)}</b></div></div>
+    <div class="mg-card"><form class="mg-form" id="mgAdd">
+      <div><label>النوع</label><select name="kind"><option value="sale">مبيعات</option><option value="expense">مصروف</option></select></div>
+      <div><label>المبلغ (جنيه)</label><input name="amount" type="number" step="0.01" min="0.01" required></div>
+      <div><label>التاريخ</label><input name="date" type="date" value="${today()}" required></div>
+      <div class="wide"><label>البيان</label><input name="name" maxlength="80" required placeholder="مثال: مبيعات اليوم / شاي وسكر / إيجار"></div>
+      <div><button class="mg-b ok" type="submit">+ إضافة</button></div></form></div>
+    <div class="mg-card"><div class="mg-tw"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>النوع</th><th class="n">المبلغ</th><th></th></tr></thead><tbody>
+    ${list.length?list.map(e=>`<tr><td>${e.date}</td><td>${esc(e.name)}</td><td>${e.kind==="sale"?'<span class="s">مبيعات</span>':'<span class="e">مصروف</span>'}</td><td class="n">${money(e.amount)}</td><td><button class="mg-b no" data-del="${e.id}">حذف</button></td></tr>`).join(""):'<tr><td colspan="5" class="mg-empty">مفيش حاجة متسجلة في الفترة دي</td></tr>'}
+    </tbody></table></div></div>
+    <div class="mg-card"><b>نسخة احتياطية</b><p class="mut" style="margin:4px 0 10px">البيانات محفوظة على الجهاز ده بس، ولو مسحت بيانات المتصفح هتروح. حمّل نسخة من وقت للتاني.</p>
+      <button class="mg-b dark" id="mgCsv">تحميل CSV</button></div>
+    <div class="mg-card"><b>تغيير كلمة السر</b><p class="mut" style="margin:4px 0 10px">اكتب كلمة جديدة، وانسخ البصمة والصقها مكان MGR_HASH في الكود.</p>
+      <form class="mg-form" id="mgHash"><div class="wide"><input name="pw" type="text" dir="ltr" placeholder="كلمة سر جديدة" required></div><div><button class="mg-b dark" type="submit">طلّع البصمة</button></div></form>
+      <textarea id="mgOut" readonly dir="ltr" rows="2" style="display:none;width:100%;margin-top:8px;padding:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)"></textarea></div>`;
+  }
+
+  async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").toUpperCase()}
+
+  function bind(){
+    const g=document.getElementById("mgGate");
+    if(g)g.onsubmit=async e=>{
+      e.preventDefault();const m=document.getElementById("mgMsg");
+      if(Date.now()<lockUntil){m.textContent="محاولات كتير غلط. جرب بعد دقيقة";return}
+      if(!(window.crypto&&crypto.subtle)){m.textContent="الصفحة دي بتشتغل على رابط https بس";return}
+      if(await sha(document.getElementById("mgPw").value)===MGR_HASH){fails=0;setUnlocked(true);draw()}
+      else{fails++;if(fails>=5){lockUntil=Date.now()+60000;fails=0;m.textContent="محاولات كتير غلط. جرب بعد دقيقة"}else m.textContent="كلمة السر غلط"}
+    };
+    const a=document.getElementById("mgAdd");
+    if(a)a.onsubmit=e=>{e.preventDefault();const f=a.elements,all=load();
+      all.push({id:Date.now(),kind:f.kind.value,amount:Number(f.amount.value),date:f.date.value,name:f.name.value.trim()});save(all);toast("تمت الإضافة");draw()};
+    const b=box();
+    b.onclick=e=>{const t=e.target.closest("button");if(!t)return;
+      if(t.dataset.r){range=t.dataset.r;draw()}
+      else if(t.dataset.del){if(confirm("حذف السطر ده؟")){save(load().filter(x=>String(x.id)!==t.dataset.del));draw()}}
+      else if(t.id==="mgLock"){setUnlocked(false);draw()}
+      else if(t.id==="mgCsv")csv();
+    };
+    const h=document.getElementById("mgHash");
+    if(h)h.onsubmit=async e=>{e.preventDefault();const o=document.getElementById("mgOut");o.value=await sha(h.elements.pw.value);o.style.display="block";o.select()};
+  }
+  function csv(){
+    const rows=[["التاريخ","النوع","البيان","المبلغ"]].concat(load().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>[e.date,e.kind==="sale"?"مبيعات":"مصروف",e.name,e.amount]));
+    const t="﻿"+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv;charset=utf-8"}));a.download="efaj-ledger-"+today()+".csv";document.body.appendChild(a);a.click();a.remove();
+  }
+  if(location.hash==="#manager")draw();
+})();
 </script>
 </body>
 </html>
