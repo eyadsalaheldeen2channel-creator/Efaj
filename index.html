@@ -575,35 +575,6 @@ body.skb{--bg:#FFF4DF;--surface:#FFFFFF;--soft:#FFE7BF;--ink:#2A1608;--muted:#71
 .warn2>b{display:block;font-size:19px;color:#B42318;margin-bottom:2px}.warn2>span{display:block;font-weight:700}
 .warn2 ol{margin:8px 22px 0 0;padding:0;font-weight:700;font-size:14.5px}
 .btn.pulse{animation:pls2 1.4s ease-in-out infinite}@keyframes pls2{0%,100%{box-shadow:0 0 0 0 rgba(27,143,75,.6)}50%{box-shadow:0 0 0 14px rgba(27,143,75,0)}}
-
-/* ===== سلايدر العروض + المعرض ===== */
-.ofs{padding-block:clamp(28px,5vw,54px) 0}
-.of{position:relative;border-radius:30px;overflow:hidden;min-height:230px;background:var(--band);color:var(--on-band);isolation:isolate;box-shadow:var(--shadow-lg)}
-.of-s{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:clamp(22px,4vw,44px) clamp(54px,8vw,90px);opacity:0;visibility:hidden;transition:opacity .7s ease,visibility .7s,transform .7s var(--ease);transform:translateX(40px)}
-.of-s.on{opacity:1;visibility:visible;transform:none;position:relative}
-.of-s .t{max-width:560px}.of-s small{display:block;letter-spacing:3px;font-weight:800;font-size:12px;opacity:.85}
-.of-s h3{font-size:clamp(24px,4.2vw,44px);font-weight:900;line-height:1.2;margin:4px 0 8px;text-wrap:balance}
-.of-s p{opacity:.9;margin-bottom:14px}
-.of-s .e{font-size:clamp(70px,13vw,150px);line-height:1;animation:flt 5s ease-in-out infinite;flex:0 0 auto}
-.of-1{background:linear-gradient(120deg,#8A5F37,#D2A06E)}.of-2{background:linear-gradient(120deg,#1E5C3A,#4FA36E)}.of-3{background:linear-gradient(120deg,#7A2E3A,#D0657A)}
-.of-s{color:#fff}.of-s .btn{background:#fff!important;color:#2A1608!important;border-color:#2A1608}
-.of-a{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-weight:900;z-index:3;border:1px solid rgba(255,255,255,.5)}
-.of-a:hover{background:#fff;color:#2A1608}.of-a.p{right:12px}.of-a.n{left:12px}
-.of-d{position:absolute;bottom:12px;inset-inline:0;display:flex;justify-content:center;gap:7px;z-index:3}
-.of-d button{width:10px;height:10px;border-radius:10px;background:rgba(255,255,255,.5);transition:width .3s}.of-d button.on{width:30px;background:#fff}
-.gal{padding-block:clamp(36px,6vw,70px);overflow:hidden}
-.gr{overflow:hidden;margin-top:14px}
-.gt{display:flex;width:max-content;gap:14px;animation:mq 60s linear infinite}
-.gt.rev{animation-direction:reverse;animation-duration:70s}
-.gr:hover .gt{animation-play-state:paused}
-.gi{position:relative;width:clamp(150px,18vw,230px);aspect-ratio:1/1;border-radius:24px;overflow:hidden;background:radial-gradient(circle at 30% 25%,var(--soft),var(--line));display:grid;place-items:center;flex:0 0 auto}
-.gi .sv{width:70%;height:70%}.gi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.gi span{position:absolute;bottom:8px;inset-inline:8px;background:rgba(20,12,8,.7);color:#fff;border-radius:20px;padding:2px 10px;font-size:12.5px;font-weight:800;text-align:center;z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.skb .of{border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}.skb .gi{border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
-.skb .gi:nth-child(4n+2){background:#7BD3A8}.skb .gi:nth-child(4n+3){background:#FF9EB0}.skb .gi:nth-child(4n+4){background:#B9A6FF}.skb .gi:nth-child(4n+1){background:#FFC145}
-.ska .of{border:1px solid rgba(232,182,110,.4)}.ska .gi{border:1px solid var(--line)}
-@media (max-width:640px){.of-s{flex-direction:column;justify-content:center;text-align:center;padding:24px 56px}.of-s .e{font-size:64px;order:-1}.of{min-height:300px}.of-a{width:36px;height:36px}}
-@media (prefers-reduced-motion:reduce){.gt{animation:none}}
 .skinbtn{display:flex;align-items:center;gap:6px;padding:0 14px;height:42px;border-radius:30px;font-weight:800;font-size:14px;white-space:nowrap;background:var(--soft);color:var(--ink);transition:transform .25s var(--ease)}
 .skinbtn:hover{transform:translateY(-2px)}
 .skb .skinbtn{background:#B9A6FF;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
@@ -681,12 +652,6 @@ body.skb{--bg:#FFF4DF;--surface:#FFFFFF;--soft:#FFE7BF;--ink:#2A1608;--muted:#71
 
     <div class="mq" aria-hidden="true"><div class="mq-t" id="mqT"></div></div>
 
-    <section class="ofs" aria-label="عروض"><div class="in"><div class="of" id="of">
-      <div class="of-v" id="ofV"></div>
-      <button class="of-a p" id="ofP" aria-label="السابق">❯</button><button class="of-a n" id="ofN" aria-label="التالي">❮</button>
-      <div class="of-d" id="ofD"></div>
-    </div></div></section>
-
     <section class="sec"><div class="in">
       <div class="head rv"><small>WHY EFAJ</small><h2>ليه إفاج؟</h2><p>حاجات بسيطة بتفرق</p></div>
       <div class="railw rv"><div class="rail" id="r-why"></div><button class="rb p" aria-label="السابق">❯</button><button class="rb n" aria-label="التالي">❮</button></div>
@@ -711,9 +676,6 @@ body.skb{--bg:#FFF4DF;--surface:#FFFFFF;--soft:#FFE7BF;--ink:#2A1608;--muted:#71
       <div class="sh rv"><div><small>SWEET &amp; SAVORY</small><h2>حلويات وبيتزا</h2></div><button class="more" onclick="goMenu('food','')">شوف الكل ←</button></div>
       <div class="railw rv"><div class="rail" id="r-food"></div><button class="rb p" aria-label="السابق">❯</button><button class="rb n" aria-label="التالي">❮</button></div>
     </div></section>
-
-    <section class="gal" aria-label="منتجاتنا"><div class="in"><div class="head rv"><small>OUR MENU</small><h2>من منتجاتنا</h2></div></div>
-      <div class="gr"><div class="gt" id="gt1"></div></div><div class="gr"><div class="gt rev" id="gt2"></div></div></section>
 
     <section class="sec" style="padding-top:0"><div class="in">
       <div class="head rv"><small>HOW IT WORKS</small><h2>اطلب في 3 خطوات</h2></div>
@@ -1235,43 +1197,6 @@ updateCart();
 initHero();
 initRails();
 render(location.hash.slice(1)||"home");
-
-/* ===== سلايدر العروض ===== */
-(function(){
-  const f=boxes.find(x=>x.id==="friend")||boxes[0];
-  const D=[
-   {c:"of-1",k:"OFFER",h:`${esc(f.name)} بـ ${f.price} جنيه بس`,p:esc(f.desc),b:"اطلب البوكس",a:`openBox('${f.id}')`,e:"🎁"},
-   {c:"of-2",k:"YOUR TEA",h:"اختار نوع الشاي لكل كوباية",p:"في البوكسات: عادي، بلبن، أو بنعناع. الشاي بلبن بزيادة "+MILK+" جنيه للكوباية.",b:"شوف البوكسات",a:"go('boxes')",e:"🍵"},
-   {c:"of-3",k:"MUG DESSERTS",h:"كيكة وكوكيز في مج، سخنة وطازة",p:"حلويات ميكروويف جاهزة في دقيقة.",b:"شوف الحلويات",a:"go('food')",e:"🍰"}];
-  const v=$("ofV"),dd=$("ofD");let i=0,t,paused=false;
-  v.innerHTML=D.map((x,n)=>`<div class="of-s ${x.c}${n?"":" on"}"><div class="t"><small>${x.k}</small><h3>${x.h}</h3><p>${x.p}</p><button class="btn" onclick="${x.a}">${x.b}</button></div><div class="e" aria-hidden="true">${x.e}</div></div>`).join("");
-  dd.innerHTML=D.map((x,n)=>`<button aria-label="عرض ${n+1}"${n?"":' class="on"'}></button>`).join("");
-  const S=[...v.children],B=[...dd.children];
-  const go2=n=>{i=(n+S.length)%S.length;S.forEach((x,k)=>x.classList.toggle("on",k===i));B.forEach((x,k)=>x.classList.toggle("on",k===i))};
-  B.forEach((b,n)=>b.onclick=()=>{go2(n);rs()});$("ofP").onclick=()=>{go2(i-1);rs()};$("ofN").onclick=()=>{go2(i+1);rs()};
-  const rs=()=>{clearInterval(t);if(!matchMedia("(prefers-reduced-motion: reduce)").matches)t=setInterval(()=>{if(!paused&&!document.hidden)go2(i+1)},5000)};
-  $("of").addEventListener("pointerenter",()=>paused=true);$("of").addEventListener("pointerleave",()=>paused=false);rs();
-  /* معرض المنتجات */
-  const items=[...drinks,...food].filter((x,n,a)=>a.findIndex(y=>y.img===x.img&&y.name.split(" ")[0]===x.name.split(" ")[0])===n);
-  const tile=it=>`<div class="gi">${artFor(it)}${it.img?`<img src="${photoUrl(it.img,400,400)}" alt="${esc(it.name)}" loading="lazy" onerror="this.remove()">`:""}<span>${esc(it.name)}</span></div>`;
-  const row=a=>{const h=a.map(tile).join("");return h+h};
-  $("gt1").innerHTML=row(items);$("gt2").innerHTML=row(items.slice().reverse());
-})();
-/* تشغيل تلقائي للسلايدرز الأفقية */
-(function(){
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  document.querySelectorAll(".railw").forEach(w=>{
-    const r=w.querySelector(".rail");let hold=0,vis=false;
-    const stop=()=>hold=Date.now()+8000;
-    ["pointerenter","pointerdown","touchstart","wheel","focusin"].forEach(e=>w.addEventListener(e,stop,{passive:true}));
-    new IntersectionObserver(en=>vis=en[0].isIntersecting).observe(w);
-    setInterval(()=>{
-      if(!vis||document.hidden||Date.now()<hold||w.classList.contains("noscroll")||!r.clientWidth)return;
-      const max=r.scrollWidth-r.clientWidth-2,pos=Math.abs(r.scrollLeft),d=getComputedStyle(r).direction==="rtl"?-1:1;
-      if(pos>=max)r.scrollTo({left:0,behavior:"smooth"});else r.scrollBy({left:d*Math.max(200,r.clientWidth*.8),behavior:"smooth"});
-    },4200);
-  });
-})();
 document.querySelectorAll(".band").forEach(b=>loadBg(b.querySelector(".bgi"),b.dataset.img,1400,500));
 const skinBtn=$("skinBtn");
 function setSkin(k,save){document.body.className="sk"+k;document.documentElement.setAttribute("data-theme",k==="a"?"dark":"light");const m=document.querySelector('meta[name=theme-color]');if(m)m.content=k==="a"?"#0D0907":"#FFC145";if(save){try{localStorage.setItem("efaj_skin",k)}catch(e){}}}
