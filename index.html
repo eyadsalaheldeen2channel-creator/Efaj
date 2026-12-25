@@ -2167,7 +2167,14 @@ main[data-dir="b"] .page.on{animation-name:pgB}
       <p class="mut">${cur.s<4?"لما الكافيه يبعتلك لينك جديد على واتساب، دوس عليه والحالة هتتحدث.":""}</p>
       ${cur.s>=3&&cur.o&&!cur.o.rated?`<button class="btn" data-rate="${cur.o.time}">⭐ قيّم طلبك</button>`:""}</div>`:"";
     const past=mine().slice(-6).reverse();
-    $("trk").innerHTML=card+`<div class="tool"><h2>طلباتي 🧾</h2>${past.length?past.map(o=>`<div class="my"><div><b>#${o.number}</b> · ${day(o.time)} · ${o.total} ج<br><small class="mut">${esc(o.items.map(i=>i.qty+" × "+i.name).join("، "))}</small></div><div><span class="tag">${label(o.status||0,o.type)}</span> ${o.rated?"<span class='tag'>⭐ اتقيّم</span>":`<button class="btn light" data-rate="${o.time}">قيّم</button>`}</div></div>`).join(""):`<p class="mut">لسه ما طلبتش حاجة من الجهاز ده.</p><button class="btn" onclick="go('drinks')">شوف المنيو</button>`}</div>`;
+    $("trk").innerHTML=card+`<div class="tool"><h2>طلباتي 🧾</h2>${past.length?past.map(o=>`<div class="my"><div><b>#${o.number}</b> · ${day(o.time)} · ${o.total} ج<br><small class="mut">${esc(o.items.map(i=>i.qty+" × "+i.name).join("، "))}</small></div><div><span class="tag">${label(o.status||0,o.type)}</span> ${o.rated?"<span class='tag'>⭐ اتقيّم</span>":`<button class="btn light" data-rate="${o.time}">قيّم</button>`} <button class="btn light" data-rm="${o.time}">مسح</button></div></div>`).join(""):`<p class="mut">لسه ما طلبتش حاجة من الجهاز ده.</p><button class="btn" onclick="go('drinks')">شوف المنيو</button>`}</div>`;
+    $("trk").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{
+      const l=orders(),o=l.find(x=>x.time===b.dataset.rm);if(!o)return;
+      if(!confirm("تمسح طلب #"+o.number+" من طلباتي؟ ده بيمسحه من الموبايل ده بس، ولو كنت بعته للكافيه مش هيتلغي."))return;
+      const last=mine().slice(-1)[0];
+      if(last&&last.time===o.time){try{localStorage.removeItem("efaj_last")}catch(e){}$("again").hidden=true}
+      lsSet("efaj_orders",l.filter(x=>x.time!==o.time));toast("اتمسح الطلب");drawTrack("");
+    });
     $("trk").querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>openRate(b.dataset.rate));
   };
 
