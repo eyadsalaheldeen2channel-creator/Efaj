@@ -1926,7 +1926,7 @@ main{position:relative;isolation:isolate}
 @keyframes shine{from{background-position:120% 0}to{background-position:-130% 0}}
 .p-gold{position:relative}
 .p-gold::before{content:"أعلى خصم ✨";z-index:2;position:absolute;top:-14px;background:linear-gradient(90deg,#F6D27A,#E5A62E);color:#2A1608;font-weight:900;font-size:13px;padding:3px 18px;border-radius:30px}
-.p-gold::after{content:"";position:absolute;inset:-4px;border-radius:30px;padding:3px;pointer-events:none;background:conic-gradient(from var(--ang,0deg),#FFE9A8,#B8801F,#FFE9A8,#B8801F,#FFE9A8);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ang 4s linear infinite}
+.p-gold::after{content:"";position:absolute;inset:-4px;border-radius:30px;padding:3px;pointer-events:none;background:conic-gradient(from var(--ang,0deg),#FFE9A8,#B8801F,#FFE9A8,#B8801F,#FFE9A8);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:ang 4s linear infinite}
 @property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
 @keyframes ang{to{--ang:360deg}}
 .rip{position:absolute;border-radius:50%;background:currentColor;opacity:.3;pointer-events:none;transform:scale(0);animation:rip .6s ease-out forwards}
