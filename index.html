@@ -837,7 +837,7 @@ body.skb{--bg:#FFF4DF;--surface:#FFFFFF;--soft:#FFE7BF;--ink:#2A1608;--muted:#71
     <div><h5>أماكن التوصيل</h5><p class="loc" id="fLoc"></p></div>
   </div>
   <p class="inst"><button class="btn" type="button" id="instBtn">📲 ضيف إفاج على الشاشة الرئيسية</button><span id="instHelp" role="status"></span></p>
-  <p class="copy">© 2026 Efaj Café. كل الحقوق محفوظة · <button class="mg-link" onclick="go('manager')">الدفتر</button></p>
+  <p class="copy"><button class="mg-link" type="button" onclick="showRules()">📜 قوانين الطلب</button> · © 2026 Efaj Café. كل الحقوق محفوظة · <button class="mg-link" onclick="go('manager')">الدفتر</button></p>
 </div></footer>
 
 <button class="bar" id="bar" onclick="openCart()">
@@ -1934,7 +1934,7 @@ main{position:relative;isolation:isolate}
 @keyframes shine{from{background-position:120% 0}to{background-position:-130% 0}}
 .p-kabeer{position:relative}
 .p-kabeer::before{content:"أعلى خصم ✨";z-index:2;position:absolute;top:-14px;background:linear-gradient(90deg,#DCC2FF,#A875F0);color:#1D0B33;font-weight:900;font-size:13px;padding:3px 18px;border-radius:30px}
-.p-kabeer::after{content:"";position:absolute;inset:-4px;border-radius:30px;padding:3px;pointer-events:none;background:conic-gradient(from var(--ang,0deg),#EBDCFF,#8B4FE0,#EBDCFF,#8B4FE0,#EBDCFF);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ang 4s linear infinite}
+.p-kabeer::after{content:"";position:absolute;inset:-4px;border-radius:30px;padding:3px;pointer-events:none;background:conic-gradient(from var(--ang,0deg),#EBDCFF,#8B4FE0,#EBDCFF,#8B4FE0,#EBDCFF);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ang 4s linear infinite}
 @property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
 @keyframes ang{to{--ang:360deg}}
 .rip{position:absolute;border-radius:50%;background:currentColor;opacity:.3;pointer-events:none;transform:scale(0);animation:rip .6s ease-out forwards}
@@ -2319,6 +2319,39 @@ body.mgp .amb,body.mgp .ambp,body.lock .amb,body.lock .ambp{display:none}
   vol.oninput=()=>{cfg.vol=+vol.value;save();if(master)master.gain.value=cfg.vol/100};
   document.addEventListener("visibilitychange",()=>{if(ac&&cfg.on)document.hidden?ac.suspend():ac.resume()});
   paint();
+})();
+</script>
+<style>
+.rules{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;background:rgba(10,6,4,.72);overflow-y:auto}
+.rules[hidden]{display:none}
+.rules .card-r{width:min(440px,100%);background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:26px;padding:24px;box-shadow:var(--shadow-lg);text-align:center;animation:pgUp .4s both}
+.rules h2{font-size:26px;font-weight:900;margin-bottom:14px}
+.rules ol{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:10px;text-align:start}
+.rules li{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;font-weight:800;line-height:1.6}
+.rules li i{font-style:normal;font-size:28px;flex:none}
+.rules .btn{width:100%}
+body.rules-on{overflow:hidden}
+</style>
+<div class="rules" id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesT">
+  <div class="card-r">
+    <h2 id="rulesT">📜 قوانين إفاج</h2>
+    <ol>
+      <li><i aria-hidden="true">👀</i>خليك مركّز وانت بتستلم طلبك</li>
+      <li><i aria-hidden="true">🚫</i>ممنوع الفصال</li>
+      <li><i aria-hidden="true">📱</i>الأوردر لازم يبقى من الويب سيت</li>
+    </ol>
+    <button class="btn" type="button" id="rulesOk">موافق، يلا نطلب ☕</button>
+  </div>
+</div>
+<script>
+(function(){
+  const box=$("rules"),ok=$("rulesOk");
+  const show=()=>{box.hidden=false;document.body.classList.add("rules-on");ok.focus({preventScroll:true})};
+  const hide=()=>{box.hidden=true;document.body.classList.remove("rules-on");try{sessionStorage.setItem("efaj_rules","1")}catch(e){}};
+  ok.onclick=hide;
+  window.showRules=show;
+  let seen=false;try{seen=sessionStorage.getItem("efaj_rules")==="1"}catch(e){}
+  if(!seen&&!/^#(manager|track)/.test(location.hash))show();
 })();
 </script>
 </body>
